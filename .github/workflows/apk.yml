@@ -1,53 +1,22 @@
-
 name: APK
-
-on:
-  push:
-  workflow_dispatch:
-
+on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-
-      - name: Extract ZIP files
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Find project and build
         run: |
-          for z in *.zip; do
-            [ -f "$z" ] && unzip -o "$z"
-          done
-
-      - name: Find Android project
-        run: |
-          f=$(find . -type f \( -name settings.gradle -o -name settings.gradle.kts \) | head -n 1)
-          if [ -z "$f" ]; then
-            echo "ERROR: settings.gradle not found"
-            find . -maxdepth 4 -type f | head -200
-            exit 1
+          if [ ! -f settings.gradle ]; then
+            for z in *.zip; do [ -f "$z" ] && unzip -qo "$z" -d unzipped; done
           fi
-          echo "PROJECT_DIR=$(dirname "$f")" >> "$GITHUB_ENV"
-
-      - name: Build APK
-        run: |
-          cd "$PROJECT_DIR"
-          gradle assembleDebug
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: forn-apk
-          path: '**/app-debug.apk'
-          if-no-files-found: error
+          DIR=$(find . -name settings.gradle -printf '%h\n' | head -1)
+          if [ -z "$DIR" ]; then echo "settings.gradle not found"; ls -R | head -50; exit 1; fi
+          echo "Building in $DIR"
+          gradle -p "$DIR" assembleDebug
+      - uses: actions/upload-artifact@v4
+        with: { name: forn-apk, path: '**/build/outputs/apk/debug/*.apk' }
