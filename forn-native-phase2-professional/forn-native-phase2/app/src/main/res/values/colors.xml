@@ -1,0 +1,12 @@
+<resources>
+    <color name="navy">#10172A</color>
+    <color name="navy2">#18233D</color>
+    <color name="blue">#3867F5</color>
+    <color name="cyan">#20C7D9</color>
+    <color name="purple">#8B5CF6</color>
+    <color name="surface">#1B2742</color>
+    <color name="white">#FFFFFF</color>
+    <color name="muted">#AAB6D0</color>
+    <color name="green">#27C58B</color>
+    <color name="red">#F36B78</color>
+</resources>
